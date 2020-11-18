@@ -68,6 +68,99 @@ symbol break: [XXHttpHelper httpSearchTitleWithSearchKey:pageNo:successHandler:f
     // imported variables
 };`
 
+1. memory read --size 8 --format x 6090045384
+ * 0x16afeb7c8: 0x000000020546ef70 0x00000000c2000000
+ * 0x16afeb7d8: 0x0000000104f64990 0x0000000105f5e640
+ * 0x16afeb7e8: 0x000000013960fb30 0x00000001f3b73bd4
+ * 0x16afeb7f8: 0x000000013960fb30 0x000000016afebaa0
+2. 字节数
+![](https://oscimg.oschina.net/oscnet/42338b2c88ac884c8681943c2a2d082f0c2.jpg)
+3. 所以block的函数指针为0x0000000104f64990，占8字节
+4. descriptor 结构指针为0x0000000105f5e640
+5.  memory read --size 8 --format x 0x0000000105f5e640
+   * 0x105f5e640: 0x0000000000000000 0x0000000000000028
+   * 0x105f5e650: 0x0000000104e17294 0x0000000104e172d0
+   * 0x105f5e660: 0x0000000105e60e17 0x0000000000000100
+   * 0x105f5e670: 0x000000020546f370 0x0000000050000000
+6. 判断copy_helper，dispose_helper;（0x00000000c2000000 & （1<<25）)!= 0 存在
+7. 0x0000000105e60e17 为signature的地址；
+8. p (char *)0x0000000105e60e17
+  * (char *) $6 = 0x0000000105e60e17 "v16@?0@8"
+9. po [NSMethodSignature signatureWithObjCTypes:"v16@?0@8"]
+<NSMethodSignature: 0x2822295e0>
+    number of arguments = 2
+    frame size = 224
+    is special struct return? NO
+    return value: -------- -------- -------- --------
+        type encoding (v) 'v'
+        flags {}
+        modifiers {}
+        frame {offset = 0, offset adjust = 0, size = 0, size adjust = 0}
+        memory {offset = 0, size = 0}
+    argument 0: -------- -------- -------- --------
+        type encoding (@) '@?'
+        flags {isObject, isBlock}
+        modifiers {}
+        frame {offset = 0, offset adjust = 0, size = 8, size adjust = 0}
+        memory {offset = 0, size = 8}
+    argument 1: -------- -------- -------- --------
+        type encoding (@) '@'
+        flags {isObject}
+        modifiers {}
+        frame {offset = 8, offset adjust = 0, size = 8, size adjust = 0}
+        memory {offset = 0, size = 8}
+
+分析2
+memory read --size 8 --format x 6133069728
+0x16d8f37a0: 0x000000020546ef70 0x00000000c2000000
+0x16d8f37b0: 0x000000010265cd24 0x0000000103656cd0
+0x16d8f37c0: 0x0000000129614390 0x000000020546ef70
+0x16d8f37d0: 0x00000000c2000000 0x000000010265c990
+(lldb) memory read --size 8 --format x 0x0000000103656cd0
+0x103656cd0: 0x0000000000000000 0x0000000000000028
+0x103656ce0: 0x000000010250f294 0x000000010250f2d0
+0x103656cf0: 0x0000000103558e20 0x0000000000000100
+0x103656d00: 0x000000020546f370 0x0000000050000000
+(lldb) p (char *)0x0000000103558e20
+(char *) $6 = 0x0000000103558e20 "v32@?0@"NSError"8q16@"NSString"24"
+(lldb) po [NSMethodSignature signatureWithObjCTypes:"v32@?0@\"NSError\"8q16@\"NSString\"24"]
+<NSMethodSignature: 0x282229e00>
+    number of arguments = 4
+    frame size = 224
+    is special struct return? NO
+    return value: -------- -------- -------- --------
+        type encoding (v) 'v'
+        flags {}
+        modifiers {}
+        frame {offset = 0, offset adjust = 0, size = 0, size adjust = 0}
+        memory {offset = 0, size = 0}
+    argument 0: -------- -------- -------- --------
+        type encoding (@) '@?'
+        flags {isObject, isBlock}
+        modifiers {}
+        frame {offset = 0, offset adjust = 0, size = 8, size adjust = 0}
+        memory {offset = 0, size = 8}
+    argument 1: -------- -------- -------- --------
+        type encoding (@) '@"NSError"'
+        flags {isObject}
+        modifiers {}
+        frame {offset = 8, offset adjust = 0, size = 8, size adjust = 0}
+        memory {offset = 0, size = 8}
+            class 'NSError'
+    argument 2: -------- -------- -------- --------
+        type encoding (q) 'q'
+        flags {isSigned}
+        modifiers {}
+        frame {offset = 16, offset adjust = 0, size = 8, size adjust = 0}
+        memory {offset = 0, size = 8}
+    argument 3: -------- -------- -------- --------
+        type encoding (@) '@"NSString"'
+        flags {isObject}
+        modifiers {}
+        frame {offset = 24, offset adjust = 0, size = 8, size adjust = 0}
+        memory {offset = 0, size = 8}
+            class 'NSString'
+
 ### Docs
 * http://flyoceanfish.top/2018/04/28/iOS%E4%B8%ADBlocks%E8%AF%A6%E8%A7%A3/
 * http://clang.llvm.org/docs/Block-ABI-Apple.html
